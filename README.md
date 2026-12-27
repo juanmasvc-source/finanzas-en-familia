@@ -23,6 +23,8 @@ camino, pensado para familias que no quieren instalar ni mantener nada:
 | Balance y gastos por categoría | Lo mismo, más **cuentas claras**: quién le pasa cuánto a quién |
 | Presupuesto mensual | Presupuesto con aviso cuando una categoría llega al 80% |
 | — | **Avisos por correo** de pagos fijos (arriendo, luz, pensión) y resumen el día 1 |
+| — | **Gastos hormiga**: detecta los gastos chicos que se repiten y cuánto suman al año |
+| — | **Comparación con el mes anterior**: qué categorías subieron y cuánto |
 
 Los datos quedan en tu propio Google Drive y los puedes ver, editar o exportar como cualquier hoja.
 

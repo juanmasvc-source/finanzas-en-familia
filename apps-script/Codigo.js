@@ -160,6 +160,8 @@ function calcular_(mes) {
     alertas: alertasPresupuesto(resumen, leerPresupuesto_()),
     cuentas: cuentasClaras(movimientos, mes, partes),
     pagos: proximosPagos(leerPagos_(), hoyIso_(), 7),
+    comparacion: compararConMesAnterior(movimientos, mes),
+    hormiga: gastosHormiga(movimientos, mes),
     familia: familia,
   };
 }
@@ -176,6 +178,15 @@ function actualizarResumen() {
     .forEach(function (k) { filas.push([k, c.resumen.porCategoria[k]]); });
   filas.push(["", ""], ["Gasto por persona", ""]);
   Object.keys(c.resumen.porPersona).forEach(function (k) { filas.push([k, c.resumen.porPersona[k]]); });
+  if (c.comparacion.gastosAntes) {
+    filas.push(["", ""], ["Frente a " + c.comparacion.mesAnterior, c.comparacion.diferencia]);
+    c.comparacion.cambios.filter(function (x) { return x.diferencia > 0; }).slice(0, 3)
+      .forEach(function (x) { filas.push([x.categoria + " subió", x.diferencia]); });
+  }
+  if (c.hormiga.length) {
+    filas.push(["", ""], ["Gastos hormiga (chicos pero frecuentes)", "Al año"]);
+    c.hormiga.slice(0, 5).forEach(function (g) { filas.push([g.nombre + ": " + g.veces + " veces, " + dolares(g.total) + " este mes", g.alAnio]); });
+  }
   filas.push(["", ""], ["Presupuesto", "% usado"]);
   c.alertas.forEach(function (a) { filas.push([a.categoria + (a.estado === "pasado" ? " (se pasó)" : a.estado === "cerca" ? " (cerca)" : ""), a.porcentaje === null ? "" : a.porcentaje / 100]); });
   filas.push(["", ""], ["Cuentas claras (gastos compartidos)", c.cuentas.total]);
@@ -199,7 +210,7 @@ function enviarResumen(mes) {
   var c = calcular_(mes);
   var destinos = correos_(c.familia);
   if (!destinos.length) return "Agrega al menos un correo en la hoja Familia.";
-  MailApp.sendEmail(destinos.join(","), "Finanzas en familia: resumen de " + mes, textoResumen(c.resumen, c.alertas, c.cuentas, c.pagos));
+  MailApp.sendEmail(destinos.join(","), "Finanzas en familia: resumen de " + mes, textoResumen(c.resumen, c.alertas, c.cuentas, c.pagos, c.comparacion, c.hormiga));
   return "Resumen enviado a " + destinos.length + " correos.";
 }
 

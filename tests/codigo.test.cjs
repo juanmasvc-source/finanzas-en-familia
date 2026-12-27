@@ -134,3 +134,13 @@ test("sin correos no envía nada", () => {
   assert.match(e.ctx.enviarResumen(), /Agrega al menos un correo/);
   assert.equal(e.enviados.length, 0);
 });
+
+test("el resumen de la hoja muestra los gastos hormiga", () => {
+  const e = entorno();
+  preparar(e);
+  for (let i = 0; i < 5; i++) e.ctx.registrarTexto("café 1,50");
+  e.ctx.actualizarResumen();
+  const texto = e.hojas.Resumen.celdas.map((f) => f.join(" | ")).join("\n");
+  assert.match(texto, /Gastos hormiga/);
+  assert.match(texto, /cafe: 5 veces, \$7\.50 este mes \| 90/);
+});

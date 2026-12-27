@@ -98,3 +98,36 @@ test("texto del resumen", () => {
   assert.match(texto, /Luis le pasa \$30\.00 a Ana/);
   assert.match(texto, /Luz: \$30\.00 el 2026-12-29 \(en 2 días\)/);
 });
+
+test("comparación con el mes anterior", () => {
+  const movs = [
+    { fecha: "2026-11-05", quien: "Ana", tipo: "Gasto", monto: 100, categoria: "Comida y supermercado" },
+    { fecha: "2026-11-06", quien: "Ana", tipo: "Gasto", monto: 50, categoria: "Ocio" },
+    { fecha: "2026-12-05", quien: "Ana", tipo: "Gasto", monto: 160, categoria: "Comida y supermercado" },
+    { fecha: "2026-12-06", quien: "Ana", tipo: "Gasto", monto: 20, categoria: "Ocio" },
+    { fecha: "2026-12-07", quien: "Ana", tipo: "Gasto", monto: 15, categoria: "Salud" },
+  ];
+  const c = L.compararConMesAnterior(movs, "2026-12");
+  assert.equal(c.mesAnterior, "2026-11");
+  assert.equal(c.diferencia, 45);
+  assert.deepEqual(c.cambios[0], { categoria: "Comida y supermercado", ahora: 160, antes: 100, diferencia: 60, porcentaje: 60 });
+  assert.equal(c.cambios.find((x) => x.categoria === "Salud").porcentaje, null);
+  assert.equal(L.compararConMesAnterior(movs, "2026-01").mesAnterior, "2025-12");
+});
+
+test("gastos hormiga", () => {
+  const movs = [];
+  for (let d = 1; d <= 6; d++) movs.push({ fecha: `2026-12-0${d}`, quien: "Luis", tipo: "Gasto", monto: 1.75, categoria: "Comida y supermercado", descripcion: "café de la tarde" });
+  movs.push({ fecha: "2026-12-07", quien: "Luis", tipo: "Gasto", monto: 300, categoria: "Vivienda", descripcion: "arriendo" });
+  movs.push({ fecha: "2026-12-08", quien: "Luis", tipo: "Gasto", monto: 2, categoria: "Transporte", descripcion: "bus" });
+  const h = L.gastosHormiga(movs, "2026-12");
+  assert.deepEqual(h, [{ nombre: "cafe", categoria: "Comida y supermercado", veces: 6, total: 10.5, alAnio: 126 }]);
+});
+
+test("el resumen incluye la comparación y los gastos hormiga", () => {
+  const r = L.resumenMes(MOVS, "2026-12");
+  const comparacion = { mesAnterior: "2026-11", gastosAntes: 100, diferencia: 35.5, cambios: [{ categoria: "Ocio", diferencia: 15.5, porcentaje: null }] };
+  const texto = L.textoResumen(r, [], null, [], comparacion, [{ nombre: "cafe", veces: 6, total: 10.5, alAnio: 126 }]);
+  assert.match(texto, /Frente a 2026-11: gastaron \$35\.50 más/);
+  assert.match(texto, /cafe: 6 veces, \$10\.50 este mes \(unos \$126\.00 al año\)/);
+});

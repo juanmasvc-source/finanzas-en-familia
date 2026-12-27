@@ -197,12 +197,64 @@ function proximosPagos(pagos, hoy, diasAviso) {
     .sort(function (a, b) { return a.faltan - b.faltan; });
 }
 
+function mesAnterior_(mes) {
+  var partes = mes.split("-").map(Number);
+  return new Date(Date.UTC(partes[0], partes[1] - 2, 1)).toISOString().slice(0, 7);
+}
+
+/** Cómo cambió cada categoría frente al mes anterior, de mayor a menor subida en dólares. */
+function compararConMesAnterior(movimientos, mes) {
+  var actual = resumenMes(movimientos, mes);
+  var anterior = resumenMes(movimientos, mesAnterior_(mes));
+  var categorias = {};
+  Object.keys(actual.porCategoria).concat(Object.keys(anterior.porCategoria)).forEach(function (c) { categorias[c] = true; });
+  var cambios = Object.keys(categorias).map(function (c) {
+    var ahora = actual.porCategoria[c] || 0;
+    var antes = anterior.porCategoria[c] || 0;
+    return { categoria: c, ahora: ahora, antes: antes, diferencia: redondear_(ahora - antes),
+      porcentaje: antes ? Math.round(((ahora - antes) / antes) * 100) : null };
+  }).sort(function (a, b) { return b.diferencia - a.diferencia; });
+  return {
+    mesAnterior: anterior.mes,
+    gastosAntes: anterior.gastos,
+    gastosAhora: actual.gastos,
+    diferencia: redondear_(actual.gastos - anterior.gastos),
+    cambios: cambios,
+  };
+}
+
+/**
+ * "Gastos hormiga": gastos chicos que se repiten y, juntos, pesan. Agrupa por descripción
+ * parecida los gastos de hasta `montoMaximo` y devuelve los que se repiten al menos `veces`.
+ */
+function gastosHormiga(movimientos, mes, montoMaximo, veces) {
+  montoMaximo = montoMaximo === undefined ? 10 : montoMaximo;
+  veces = veces === undefined ? 4 : veces;
+  var grupos = {};
+  movimientos.forEach(function (m) {
+    if (m.tipo === "Ingreso" || String(m.fecha).slice(0, 7) !== mes) return;
+    var monto = Number(m.monto) || 0;
+    if (monto <= 0 || monto > montoMaximo) return;
+    var clave = sinTildes_(m.descripcion || m.categoria).replace(/[^a-z ]/g, " ").trim().split(/\s+/)[0] || "otros";
+    if (!grupos[clave]) grupos[clave] = { nombre: clave, veces: 0, total: 0, categoria: m.categoria };
+    grupos[clave].veces++;
+    grupos[clave].total += monto;
+  });
+  return Object.keys(grupos)
+    .map(function (k) {
+      var g = grupos[k];
+      return { nombre: g.nombre, categoria: g.categoria, veces: g.veces, total: redondear_(g.total), alAnio: redondear_(g.total * 12) };
+    })
+    .filter(function (g) { return g.veces >= veces; })
+    .sort(function (a, b) { return b.total - a.total; });
+}
+
 function dolares(n) {
   return "$" + (Number(n) || 0).toFixed(2);
 }
 
 /** Texto del resumen del mes, para el correo a la familia. */
-function textoResumen(resumen, alertas, cuentas, pagos) {
+function textoResumen(resumen, alertas, cuentas, pagos, comparacion, hormiga) {
   var l = [];
   l.push("Resumen de " + resumen.mes);
   l.push("");
@@ -212,6 +264,21 @@ function textoResumen(resumen, alertas, cuentas, pagos) {
     l.push("");
     l.push("En qué se fue el dinero:");
     categorias.forEach(function (c) { l.push("- " + c + ": " + dolares(resumen.porCategoria[c])); });
+  }
+  if (comparacion && comparacion.gastosAntes) {
+    var sube = comparacion.diferencia > 0;
+    l.push("");
+    l.push("Frente a " + comparacion.mesAnterior + ": gastaron " + dolares(Math.abs(comparacion.diferencia)) + (sube ? " más" : " menos") + ".");
+    comparacion.cambios.filter(function (c) { return c.diferencia > 0; }).slice(0, 3).forEach(function (c) {
+      l.push("- " + c.categoria + " subió " + dolares(c.diferencia) + (c.porcentaje !== null ? " (" + c.porcentaje + "%)" : ""));
+    });
+  }
+  if (hormiga && hormiga.length) {
+    l.push("");
+    l.push("Gastos hormiga (chicos pero frecuentes):");
+    hormiga.slice(0, 3).forEach(function (g) {
+      l.push("- " + g.nombre + ": " + g.veces + " veces, " + dolares(g.total) + " este mes (unos " + dolares(g.alAnio) + " al año)");
+    });
   }
   var avisos = (alertas || []).filter(function (a) { return a.estado === "pasado" || a.estado === "cerca"; });
   if (avisos.length) {
@@ -239,5 +306,6 @@ if (typeof module !== "undefined" && module.exports) {
     CATEGORIAS: CATEGORIAS, adivinarCategoria: adivinarCategoria, interpretarTexto: interpretarTexto,
     resumenMes: resumenMes, alertasPresupuesto: alertasPresupuesto, cuentasClaras: cuentasClaras,
     proximosPagos: proximosPagos, textoResumen: textoResumen,
+    compararConMesAnterior: compararConMesAnterior, gastosHormiga: gastosHormiga,
   };
 }
