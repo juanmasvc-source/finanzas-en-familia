@@ -1,0 +1,9 @@
+{
+  "name": "finanzas-en-familia",
+  "private": true,
+  "description": "Finanzas de la familia en Google Sheets: registro rápido por texto, presupuesto, cuentas claras y avisos de pagos",
+  "scripts": {
+    "test": "node --test tests/logica.test.cjs tests/codigo.test.cjs"
+  },
+  "license": "MIT"
+}

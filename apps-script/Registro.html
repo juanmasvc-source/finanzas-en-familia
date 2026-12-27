@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <style>
+    body { font-family: system-ui, Roboto, sans-serif; margin: 16px; color: #1c2330; }
+    label { display: block; margin: 10px 0 4px; font-weight: 600; }
+    input, select, button { font: inherit; width: 100%; padding: 10px; border: 1px solid #d0d6dd; border-radius: 8px; box-sizing: border-box; }
+    button { margin-top: 14px; background: #1f7a4d; color: #fff; border: 0; cursor: pointer; }
+    .ayuda { color: #5d6674; font-size: 13px; margin-top: 4px; }
+    #mensaje { margin-top: 12px; min-height: 20px; }
+    .error { color: #b42318; }
+  </style>
+</head>
+<body>
+  <form id="formulario">
+    <label for="texto">¿Qué gastaste o recibiste?</label>
+    <input id="texto" autocomplete="off" placeholder="almuerzo 4,50" required>
+    <div class="ayuda">Ejemplos: "super 85,30 compartido", "+ 450 sueldo", "regalo 20 #ocio"</div>
+    <label for="quien">¿Quién?</label>
+    <select id="quien"></select>
+    <button>Registrar</button>
+  </form>
+  <div id="mensaje"></div>
+  <script>
+    var quien = document.getElementById("quien");
+    var mensaje = document.getElementById("mensaje");
+    google.script.run.withSuccessHandler(function (d) {
+      (d.familia.length ? d.familia : ["Yo"]).forEach(function (n) {
+        var op = document.createElement("option");
+        op.textContent = n;
+        if (n === d.yo) op.selected = true;
+        quien.appendChild(op);
+      });
+    }).datosRegistro();
+    document.getElementById("formulario").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var texto = document.getElementById("texto");
+      mensaje.className = "";
+      mensaje.textContent = "Guardando…";
+      google.script.run
+        .withSuccessHandler(function (r) { mensaje.textContent = r; texto.value = ""; texto.focus(); })
+        .withFailureHandler(function (err) { mensaje.className = "error"; mensaje.textContent = err.message; })
+        .registrarTexto(texto.value, quien.value);
+    });
+  </script>
+</body>
+</html>
