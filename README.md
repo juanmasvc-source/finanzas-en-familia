@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="Logo de Finanzas en Familia" width="160" />
+  <img src="https://raw.githubusercontent.com/juanmasvc-source/finanzas-en-familia/main/assets/logo.svg" alt="Logo de Finanzas en Familia" width="160" />
 </p>
 
 <h1 align="center">Finanzas en Familia</h1>
@@ -14,8 +14,8 @@
 
 <table>
   <tr>
-    <td width="40%" align="center"><img src="assets/capturas/registro.png" alt="Formulario en el celular para registrar un gasto con un mensaje corto" /></td>
-    <td width="60%"><img src="assets/capturas/resumen.png" alt="Hoja Resumen con gastos por categoría, presupuesto y cuentas claras" /></td>
+    <td width="40%" align="center"><img src="https://raw.githubusercontent.com/juanmasvc-source/finanzas-en-familia/main/assets/capturas/registro.png" alt="Formulario en el celular para registrar un gasto con un mensaje corto" /></td>
+    <td width="60%"><img src="https://raw.githubusercontent.com/juanmasvc-source/finanzas-en-familia/main/assets/capturas/resumen.png" alt="Hoja Resumen con gastos por categoría, presupuesto y cuentas claras" /></td>
   </tr>
   <tr>
     <td align="center">Registras desde el celular: "super 85,30 compartido"</td>
@@ -48,7 +48,7 @@ Sin servidor, sin hosting y gratis: los datos quedan en tu propio Google Drive.
 Reconoce palabras de Ecuador como Supermaxi, Tía, Akí, trole, ecovía, alícuota o pensión.
 
 <p align="center">
-  <img src="assets/capturas/movimientos.png" alt="Hoja Movimientos con cada gasto registrado y su categoría" width="640" />
+  <img src="https://raw.githubusercontent.com/juanmasvc-source/finanzas-en-familia/main/assets/capturas/movimientos.png" alt="Hoja Movimientos con cada gasto registrado y su categoría" width="640" />
   <br><sub>Cada mensaje queda como una fila en la hoja Movimientos.</sub>
 </p>
 
